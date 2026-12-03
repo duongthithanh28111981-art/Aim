@@ -1,19 +1,21 @@
 package com.freddy.aimbot
 
 import android.graphics.Bitmap
-import android.graphics.PointF
 import kotlin.math.sqrt
 
 object AimEngine {
     const val TARGET_PACKAGE = "com.garena.ffvn"
     
     var enabled = false
-    var smooth = 0.4f
-    var fovRadius = 350f
     
-    fun processFrame(bmp: Bitmap, currentAppPackage: String?): Boolean {
+    // TĂNG LÊN 0.9 ĐỂ GIẬT CỰC MẠNH VÀ NHANH (CHỈ DÙNG ĐỂ TEST)
+    var smooth = 0.9f 
+    
+    // TĂNG LÊN 800F ĐỂ QUÉT GẦN NHƯ TOÀN MÀN HÌNH
+    var fovRadius = 800f 
+    
+    fun processFrame(bmp: Bitmap): Boolean {
         if (!enabled || AimService.instance == null) return false
-        if (currentAppPackage != TARGET_PACKAGE) return false
 
         val width = bmp.width
         val height = bmp.height
@@ -23,8 +25,6 @@ object AimEngine {
         var bestX = -1f
         var bestY = -1f
         var bestDist = Float.MAX_VALUE
-        
-        // Step = 6 tối ưu cho chip Helio P35 của Oppo A5s
         val step = 6
 
         for (y in 0 until height step step) {
@@ -34,7 +34,7 @@ object AimEngine {
                 val g = (pixel shr 8) and 0xFF
                 val b = pixel and 0xFF
 
-                // Nhận diện màu đỏ tươi của thanh máu (FF)
+                // Quét màu đỏ
                 if (r > 170 && g < 80 && b < 80) {
                     val dx = x - cx
                     val dy = y - cy
@@ -50,12 +50,13 @@ object AimEngine {
         }
 
         if (bestX != -1f && bestY != -1f) {
-            // Offset ngắm xuống đầu địch (Tùy chỉnh 50-70 tùy độ phân giải)
+            // Ngắm xuống đầu địch
             val targetY = bestY + 65f 
             val dx = (bestX - cx) * smooth
             val dy = (targetY - cy) * smooth
             
-            if (dx * dx + dy * dy > 30) {
+            // Khoảng cách tối thiểu (deadzone) giảm xuống 10 để nó bám sát hơn
+            if (dx * dx + dy * dy > 10) {
                 AimService.instance?.swipe(cx, cy, cx + dx, cy + dy, 12)
             }
             return true
