@@ -35,7 +35,7 @@ class ScreenCaptureService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = NotificationCompat.Builder(this, "cap")
-            .setContentTitle("AimBotFF Đang Chạy")
+            .setContentTitle("AimBotFF Đang Chạy Ngầm")
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .build()
         startForeground(1, notification)
@@ -72,9 +72,7 @@ class ScreenCaptureService : Service() {
                 bmp.copyPixelsFromBuffer(buffer)
                 val cropped = Bitmap.createBitmap(bmp, 0, 0, image.width, image.height)
 
-                // Lấy tên app trực tiếp từ AimService, KHÔNG CẦN Usage Access
-                val currentApp = AimService.currentAppPackage
-                AimEngine.processFrame(cropped, currentApp)
+                AimEngine.processFrame(cropped)
                 
                 bmp.recycle(); cropped.recycle()
             } catch (e: Exception) { 
