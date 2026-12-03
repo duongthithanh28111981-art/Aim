@@ -8,7 +8,6 @@ import android.view.accessibility.AccessibilityEvent
 class AimService : AccessibilityService() {
     companion object { 
         var instance: AimService? = null 
-        var currentAppPackage: String? = null
     }
 
     override fun onServiceConnected() {
@@ -23,8 +22,14 @@ class AimService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            if (event.packageName != null) {
-                currentAppPackage = event.packageName.toString()
+            val pkg = event.packageName?.toString()
+            // Tự động bật Aim nếu vào Free Fire VN
+            if (pkg == AimEngine.TARGET_PACKAGE) {
+                AimEngine.enabled = true
+            } 
+            // Tự động tắt nếu mở app khác (trừ màn hình khóa/systemui)
+            else if (pkg != null && pkg != "com.android.systemui") {
+                AimEngine.enabled = false
             }
         }
     }
