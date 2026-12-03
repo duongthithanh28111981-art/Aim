@@ -49,15 +49,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         swEnable.setOnCheckedChangeListener { _, isChecked ->
-            AimEngine.enabled = isChecked
             if (isChecked) {
                 if (AimService.instance == null) {
                     Toast.makeText(this, "Bật Accessibility trước!", Toast.LENGTH_SHORT).show()
                     swEnable.isChecked = false
-                } else if (Settings.canDrawOverlays(this)) {
-                    startService(Intent(this, OverlayView::class.java))
+                } else if (projectionData == null) {
+                    Toast.makeText(this, "Cấp quyền chụp màn hình trước!", Toast.LENGTH_SHORT).show()
+                    swEnable.isChecked = false
+                } else {
+                    // Hiện nút nổi nếu có quyền Overlay
+                    if (Settings.canDrawOverlays(this)) {
+                        startService(Intent(this, OverlayView::class.java))
+                    }
+                    Toast.makeText(this, "Đã bật! Vào game tự động bắn.", Toast.LENGTH_SHORT).show()
                 }
             } else {
+                AimEngine.enabled = false
                 stopService(Intent(this, OverlayView::class.java))
             }
         }
