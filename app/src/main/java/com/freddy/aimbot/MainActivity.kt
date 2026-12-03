@@ -57,7 +57,6 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "Cấp quyền chụp màn hình trước!", Toast.LENGTH_SHORT).show()
                     swEnable.isChecked = false
                 } else {
-                    // Hiện nút nổi nếu có quyền Overlay
                     if (Settings.canDrawOverlays(this)) {
                         startService(Intent(this, OverlayView::class.java))
                     }
