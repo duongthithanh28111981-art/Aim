@@ -6,7 +6,10 @@ import android.graphics.Path
 import android.view.accessibility.AccessibilityEvent
 
 class AimService : AccessibilityService() {
-    companion object { var instance: AimService? = null }
+    companion object { 
+        var instance: AimService? = null 
+        var currentAppPackage: String? = null
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -18,6 +21,14 @@ class AimService : AccessibilityService() {
         super.onDestroy()
     }
 
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            if (event.packageName != null) {
+                currentAppPackage = event.packageName.toString()
+            }
+        }
+    }
+
     fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, duration: Long = 20) {
         val path = Path().apply { moveTo(x1, y1); lineTo(x2, y2) }
         val gesture = GestureDescription.Builder()
@@ -26,6 +37,5 @@ class AimService : AccessibilityService() {
         dispatchGesture(gesture, null, null)
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
 }
