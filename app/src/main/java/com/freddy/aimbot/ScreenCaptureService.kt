@@ -1,8 +1,6 @@
 package com.freddy.aimbot
 
 import android.app.*
-import android.app.usage.UsageStatsManager
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
@@ -74,7 +72,9 @@ class ScreenCaptureService : Service() {
                 bmp.copyPixelsFromBuffer(buffer)
                 val cropped = Bitmap.createBitmap(bmp, 0, 0, image.width, image.height)
 
-                AimEngine.processFrame(cropped, getForegroundApp())
+                // Lấy tên app trực tiếp từ AimService, KHÔNG CẦN Usage Access
+                val currentApp = AimService.currentAppPackage
+                AimEngine.processFrame(cropped, currentApp)
                 
                 bmp.recycle(); cropped.recycle()
             } catch (e: Exception) { 
@@ -85,14 +85,6 @@ class ScreenCaptureService : Service() {
         }, handler)
 
         return START_STICKY
-    }
-
-    private fun getForegroundApp(): String? {
-        val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val appList = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, System.currentTimeMillis() - 10000, System.currentTimeMillis())
-        return if (appList != null && appList.isNotEmpty()) {
-            appList.sortedByDescending { it.lastTimeUsed }.firstOrNull()?.packageName
-        } else null
     }
 
     private fun cleanup() {
